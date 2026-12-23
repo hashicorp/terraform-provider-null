@@ -372,6 +372,42 @@ func TestAccResource_Triggers_Replace_NullMapToValue(t *testing.T) {
 	})
 }
 
+func TestAccResource_Triggers_Replace_NullMapToUnknownValue(t *testing.T) {
+	var id1, id2 string
+
+	resource.ParallelTest(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				ProtoV5ProviderFactories: protoV5ProviderFactories(),
+				Config:                   testAccResourceConfig_basic,
+				Check: resource.ComposeTestCheckFunc(
+					testExtractResourceAttr("null_resource.test", "id", &id1),
+					resource.TestCheckResourceAttr("null_resource.test", "triggers.%", "0"),
+				),
+			},
+			{
+				ProtoV5ProviderFactories: protoV5ProviderFactories(),
+				// terraform_data output is unknown during plan, so the whole
+				// triggers map is unknown.
+				Config: `resource "terraform_data" "test" {
+					input = {
+						"key" = "123"
+					}
+				}
+
+				resource "null_resource" "test" {
+					triggers = terraform_data.test.output
+				}`,
+				Check: resource.ComposeTestCheckFunc(
+					testExtractResourceAttr("null_resource.test", "id", &id2),
+					testCheckAttributeValuesDiffer(&id1, &id2),
+					resource.TestCheckResourceAttr("null_resource.test", "triggers.%", "1"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccResource_Triggers_Replace_NullValueToValue(t *testing.T) {
 	var id1, id2 string
 
