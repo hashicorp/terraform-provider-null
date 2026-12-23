@@ -34,6 +34,15 @@ func (r requiresReplaceIfValuesNotNullModifier) PlanModifyMap(ctx context.Contex
 		return
 	}
 
+	// If the configuration value is unknown, the map elements cannot be
+	// inspected until apply. Mark the resource for replacement, otherwise
+	// Terraform will raise an inconsistent final plan error when the value
+	// becomes known.
+	if req.ConfigValue.IsUnknown() {
+		resp.RequiresReplace = true
+		return
+	}
+
 	if req.StateValue.IsNull() {
 		// terraform-plugin-sdk would store maps as null if all keys had null
 		// values. To prevent unintentional replacement plans when migrating

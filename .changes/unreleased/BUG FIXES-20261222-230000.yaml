@@ -1,0 +1,5 @@
+kind: BUG FIXES
+body: 'resource/null_resource: Fixed "Provider produced inconsistent final plan" error when `triggers` changes from null to an unknown value'
+time: 2026-12-22T23:00:00.000000+00:00
+custom:
+  Issue: "539"
